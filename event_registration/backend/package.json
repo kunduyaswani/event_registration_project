@@ -1,0 +1,19 @@
+{
+  "name": "event-backend",
+  "version": "1.0.0",
+  "description": "Backend for event registration with QR email",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "fs": "^0.0.1-security",
+    "nodemailer": "^6.10.1",
+    "path": "^0.12.7",
+    "qrcode": "^1.5.4",
+    "uuid": "^13.0.0"
+  }
+}

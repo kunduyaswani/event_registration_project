@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Registration</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📝 Register for Event</h1>
+
+    <form id="regForm">
+      <label>Full Name:</label><br>
+      <input type="text" id="name" required><br><br>
+
+      <label>Email Address:</label><br>
+      <input type="email" id="email" required><br><br>
+
+      <label>Phone Number:</label><br>
+      <input type="text" id="phone" required><br><br>
+
+      <label>Event:</label><br>
+      <input type="text" id="event" readonly><br><br>
+
+      <button type="submit">Register</button>
+    </form>
+  </div>
+
+  <footer><p>&copy; 2025 Event Registration Portal</p></footer>
+
+  <script>
+    // Pre-fill event from URL
+    const params = new URLSearchParams(window.location.search);
+    const eventName = params.get("event");
+    const eventInput = document.getElementById("event");
+    if (eventName) eventInput.value = decodeURIComponent(eventName);
+
+    // Select form and input elements
+    const regForm = document.getElementById("regForm");
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const phoneInput = document.getElementById("phone");
+
+    // Form submission
+    regForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Get trimmed values
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const eventValue = eventInput.value.trim();
+
+      // Validate all fields
+      if (!name || !email || !phone || !eventValue) {
+        alert("⚠️ Please fill in all fields!");
+        return;
+      }
+
+      const data = { name, email, phone, eventName: eventValue };
+
+      try {
+        const res = await fetch("http://localhost:3000/send-qrcode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (result.success && result.qrCodeBase64) {
+          localStorage.setItem("lastQR", result.qrCodeBase64);
+          localStorage.setItem("lastEvent", data.eventName);
+          localStorage.setItem("lastName", data.name);
+          window.location.href = "success.html";
+        } else {
+          alert("⚠️ " + (result.message || "Registration failed."));
+        }
+      } catch (error) {
+        console.error(error);
+        alert("❌ Failed to connect to server.");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>📋 Admin Dashboard</h1>
+
+  <div id="stats">
+    <p>Total: <span id="totalCount">0</span></p>
+    <p>Checked-in: <span id="checkedCount">0</span></p>
+    <p>Pending: <span id="pendingCount">0</span></p>
+  </div>
+
+  <input type="text" id="searchBar" placeholder="Search by name, email, or event">
+  <button onclick="downloadCSV()">⬇️ Download CSV</button>
+
+  <table border="1" cellspacing="0" cellpadding="5">
+    <thead>
+      <tr>
+        <th>ID</th><th>Name</th><th>Email</th><th>Phone</th>
+        <th>Event</th><th>QR</th><th>Check-in</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="regBody"></tbody>
+  </table>
+
+  <script>
+    let registrations = [];
+
+    async function fetchRegistrations() {
+      const res = await fetch("http://localhost:3000/registrations");
+      registrations = await res.json();
+      renderTable(registrations);
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById("regBody");
+      tbody.innerHTML = "";
+      let checkedCount = 0;
+      data.forEach(r => {
+        if (r.checkedIn) checkedCount++;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.id}</td>
+          <td>${r.name}</td>
+          <td>${r.email}</td>
+          <td>${r.phone}</td>
+          <td>${r.eventName}</td>
+          <td><img src="${r.qrCodeBase64}" width="60"></td>
+          <td><button onclick="toggleCheckIn('${r.id}', ${r.checkedIn ? 0 : 1})">${r.checkedIn ? "✅" : "❌"}</button></td>
+          <td><button onclick="deleteRow('${r.id}')">🗑</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      totalCount.innerText = data.length;
+      checkedCountEl.innerText = checkedCount;
+      pendingCount.innerText = data.length - checkedCount;
+    }
+
+    async function toggleCheckIn(id, status) {
+      await fetch(`http://localhost:3000/registrations/${id}/checkin`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ checkedIn: status })
+      });
+      fetchRegistrations();
+    }
+
+    async function deleteRow(id) {
+      if (!confirm("Delete this registration?")) return;
+      await fetch(`http://localhost:3000/registrations/${id}`, { method: "DELETE" });
+      fetchRegistrations();
+    }
+
+    searchBar.addEventListener("input", e => {
+      const term = e.target.value.toLowerCase();
+      const filtered = registrations.filter(r =>
+        r.name.toLowerCase().includes(term) ||
+        r.email.toLowerCase().includes(term) ||
+        r.eventName.toLowerCase().includes(term)
+      );
+      renderTable(filtered);
+    });
+
+    function downloadCSV() {
+      const headers = ["ID","Name","Email","Phone","Event","CheckedIn"];
+      const rows = registrations.map(r => [r.id, r.name, r.email, r.phone, r.eventName, r.checkedIn ? "Yes" : "No"]);
+      const csv = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e=>e.join(","))].join("\n");
+      const link = document.createElement("a");
+      link.href = encodeURI(csv);
+      link.download = "registrations.csv";
+      link.click();
+    }
+
+    fetchRegistrations();
+    setInterval(fetchRegistrations, 5000);
+  </script>
+</body>
+</html>

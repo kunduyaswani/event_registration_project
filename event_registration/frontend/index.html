@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Registration Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🎉 Welcome to Event Registration Portal</h1>
+
+    <h2>Available Events</h2>
+    <ul class="event-list">
+      <li>
+        <span>Tech Conference 2025</span>
+        <button class="registerBtn" data-event="Tech Conference 2025">Register</button>
+      </li>
+      <li>
+        <span>Startup Meetup</span>
+        <button class="registerBtn" data-event="Startup Meetup">Register</button>
+      </li>
+      <li>
+        <span>AI & Robotics Workshop</span>
+        <button class="registerBtn" data-event="AI & Robotics Workshop">Register</button>
+      </li>
+      <li>
+        <span>Hackathon 2025</span>
+        <button class="registerBtn" data-event="Hackathon 2025">Register</button>
+      </li>
+    </ul>
+
+    <hr>
+    <button id="adminBtn">🔑 Admin Dashboard</button>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Event Registration Portal</p>
+  </footer>
+
+  <script>
+    // ====== Admin Dashboard Access ======
+    document.getElementById("adminBtn").addEventListener("click", () => {
+      const password = prompt("Enter admin password:");
+      if (password === "admin123") window.location.href = "admin.html";
+      else if (password !== null) alert("❌ Incorrect password!");
+    });
+
+    // ====== Event Registration Links ======
+    const registerButtons = document.querySelectorAll(".registerBtn");
+    registerButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const eventName = encodeURIComponent(btn.dataset.event);
+        window.location.href = `register.html?event=${eventName}`;
+      });
+    });
+  </script>
+</body>
+</html>

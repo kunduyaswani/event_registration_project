@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Registration Success</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>✅ Registration Confirmed!</h1>
+
+    <div id="qrcode">
+      <p>Loading your registration details...</p>
+    </div>
+
+    <a href="index.html"><button>⬅ Back to Home</button></a>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Event Registration Portal</p>
+  </footer>
+
+  <script>
+    // ✅ Retrieve details from localStorage (set after registration)
+    const qrContainer = document.getElementById("qrcode");
+    const qrCodeBase64 = localStorage.getItem("lastQR");
+    const name = localStorage.getItem("lastName");
+    const eventName = localStorage.getItem("lastEvent");
+
+    if (qrCodeBase64 && name && eventName) {
+      qrContainer.innerHTML = `
+        <h2>🎉 Registration Successful!</h2>
+        <p>Thank you, <b>${name}</b>, for registering for <b>${eventName}</b>.</p>
+        <p>📧 A confirmation email with your QR code has been sent.</p>
+        <img src="${qrCodeBase64}" alt="QR Code" />
+      `;
+    } else {
+      qrContainer.innerHTML = `
+        <p>⚠️ No registration details found.</p>
+        <p>Please register again from the <a href="index.html">home page</a>.</p>
+      `;
+    }
+  </script>
+</body>
+</html>
